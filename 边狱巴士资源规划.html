@@ -778,9 +778,8 @@
               <label class="check-label"><input id="include-start-day" type="checkbox">包含起始日收益及当日计划</label>
               <label class="check-label"><input id="include-end-day" type="checkbox">包含结束日收益及当日计划</label>
               <label class="check-label"><input id="include-start-week" type="checkbox">包含起始周周常收益</label>
-              <label class="check-label"><input id="include-end-week" type="checkbox">包含结束周周常收益</label>
             </div>
-            <p class="resource-help">“包含日”控制两端日期的自然体力与副本分配；“包含周”控制周常狂气和困难镜牢奖励。区间内完整日期和周自动计入。</p>
+            <p class="resource-help">“包含日”控制两端日期的自然体力与副本分配；“包含起始周”控制起始周周常狂气和困难镜牢奖励。区间内完整日期和周自动计入，结束周不计入周常收益。</p>
           </section>
 
           <section class="panel resource-card">
@@ -2244,7 +2243,7 @@
         return {
           startAt: startValue, endAt: localDateTimeValue(end),
           startFree: "0", startPaid: "0", startStamina: "0", startXp: "0", target: "", cap: "125",
-          includeStartDay: true, includeEndDay: true, includeStartWeek: true, includeEndWeek: true,
+          includeStartDay: true, includeEndDay: true, includeStartWeek: true,
           cardDurationVersion: 1, cardPaidCountVersion: 1,
           majorPaidCount: "0", minorPaidCount: "0",
           majorRemainingDays: "0", minorRemainingDays: "0",
@@ -2448,7 +2447,7 @@
             throw new Error("备份中包含无效的自定义日历节点。");
           }
         }
-        for (const field of ["includeStartDay", "includeEndDay", "includeStartWeek", "includeEndWeek", "pass", "implementationPlan"]) {
+        for (const field of ["includeStartDay", "includeEndDay", "includeStartWeek", "pass", "implementationPlan"]) {
           if (typeof state.resource[field] !== "boolean") throw new Error(`资源规划字段“${field}”格式不正确。`);
         }
         for (const field of ["weeklyMirrorRuns", "weeklyExtraStamina", "weeklyMirrorCompleted"]) {
@@ -3136,7 +3135,6 @@
         $("#include-start-day").checked = settings.includeStartDay;
         $("#include-end-day").checked = settings.includeEndDay;
         $("#include-start-week").checked = settings.includeStartWeek;
-        $("#include-end-week").checked = settings.includeEndWeek;
         document.querySelector(`input[name="purchase-mode"][value="${settings.mode}"]`).checked = true;
         for (const id of DATE_TIME_FIELDS) syncDateTimeControl(id);
         renderWeekdayPurchaseInputs();
@@ -3169,7 +3167,6 @@
         if (target?.id === "include-start-day") settings.includeStartDay = target.checked;
         if (target?.id === "include-end-day") settings.includeEndDay = target.checked;
         if (target?.id === "include-start-week") settings.includeStartWeek = target.checked;
-        if (target?.id === "include-end-week") settings.includeEndWeek = target.checked;
         const weekdayMatch = target?.id.match(/^weekday-purchase-(\d)$/);
         if (weekdayMatch) settings.weekdayCounts[Number(weekdayMatch[1])] = target.value;
       }
@@ -3240,11 +3237,10 @@
           cursor.setDate(cursor.getDate() + 7);
         }
         const includeStartWeek = $("#include-start-week").checked;
-        const includeEndWeek = $("#include-end-week").checked;
         const includedWeeks = weekStarts.filter((key) => {
-          if (weekStarts.length === 1) return includeStartWeek || includeEndWeek;
+          if (weekStarts.length === 1) return includeStartWeek;
           if (key === weekStarts[0]) return includeStartWeek;
-          if (key === weekStarts[weekStarts.length - 1]) return includeEndWeek;
+          if (key === weekStarts[weekStarts.length - 1]) return false;
           return true;
         });
         return {
