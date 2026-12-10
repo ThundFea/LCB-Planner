@@ -1,5 +1,5 @@
 纯vibe code0人工
-介绍视频在
+介绍视频在【边狱巴士资源获取计算器】 https://www.bilibili.com/video/BV1UuCjzpEaR/?share_source=copy_web&vd_source=3fff0d3d1fe3faf5ffb010235c43b8ef
 
 # 边狱巴士资源规划
 
