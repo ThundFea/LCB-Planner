@@ -324,6 +324,7 @@
     .delete-button { margin-top: 12px; padding: 7px 10px; border-color: #62403c; background: #322321; color: #e3aaa1; font-size: 11px; }
     .delete-button:hover { background: #492d29; }
     .upcoming-list { display: grid; gap: 9px; }
+    .upcoming-day-divider { height: 1px; margin: -2px 6px; background: linear-gradient(90deg, transparent, #3b4038 15%, #3b4038 85%, transparent); }
     .upcoming-item { display: grid; grid-template-columns: 39px minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px; border-radius: 7px; background: #202320; cursor: pointer; }
     .upcoming-item:hover { background: #292d29; }
     .upcoming-date { color: var(--gold); text-align: center; font-size: 10px; line-height: 1.35; }
@@ -442,6 +443,34 @@
     .week-mirror-table .run-input { width: 68px; min-height: 32px; padding: 5px 7px; border: 1px solid #41463f; border-radius: 6px; background: #131613; color: #eee9dd; }
     .target-gap { margin-top: 11px; padding: 11px; border: 1px solid #65563a; border-radius: 7px; background: #302a1e; color: #ead8ac; font-size: 12px; }
     .empty-result { padding: 14px; color: var(--muted); font-size: 11px; }
+    .calendar-checkin-row { display: flex; align-items: center; gap: 3px; min-width: 0; }
+    .calendar-checkin-row input[type="checkbox"] { flex: 0 0 auto; width: 12px; height: 12px; margin: 0; accent-color: var(--gold); cursor: pointer; }
+    .calendar-checkin-row .event-chip { flex: 1 1 auto; width: auto; min-width: 0; }
+    .event-chip.plan { border-left-color: #d7b56d; background: #2c2a21; color: #ead9ad; }
+    .mirror-plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 9px 0 10px; }
+    .mirror-plan-actions .resource-help { margin: 0; }
+    .mirror-plan-actions .cancel-button { flex: 0 0 auto; padding: 7px 11px; font-size: 11px; }
+    .event-chip.completed { border-left-color: #88a58a; background: #27322a; color: #b9d0bc; }
+    .extra-source-list { display: grid; gap: 8px; margin-bottom: 10px; }
+    .extra-source-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(92px, .8fr) minmax(100px, 1fr) auto; gap: 7px; align-items: center; }
+    .extra-source-row input, .extra-source-row select { width: 100%; min-width: 0; min-height: 34px; padding: 6px 8px; border: 1px solid #41463f; border-radius: 6px; background: #131613; color: #eee9dd; }
+    .extra-source-row button { padding: 6px 9px; border: 1px solid #62403c; border-radius: 6px; background: #322321; color: #e3aaa1; font-size: 11px; cursor: pointer; }
+    .extra-source-empty { color: var(--muted); font-size: 10px; }
+    .weekly-source-row td { padding-top: 0; padding-bottom: 10px; }
+    .weekly-source-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; white-space: normal; }
+    .weekly-source-label { color: var(--muted); font-size: 9px; }
+    .weekly-source-tag { padding: 2px 6px; border: 1px solid #353a33; border-radius: 999px; background: #1a1e1a; color: #c7c0b0; font-size: 9px; line-height: 1.4; white-space: nowrap; }
+    .weekly-source-tag.extra { border-color: #5a4a2d; color: #e2c98e; }
+    .week-detail-dialog { width: min(760px, calc(100% - 28px)); }
+    .week-detail-dialog h2:focus { outline: none; }
+    .week-detail-section + .week-detail-section { margin-top: 14px; }
+    .week-detail-section h3 { margin: 0 0 7px; color: #e1d6bb; font-size: 13px; font-weight: 600; }
+    .week-detail-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .week-detail-list li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 8px; border-radius: 5px; background: #171a18; color: #c8c3b6; font-size: 11px; }
+    .week-detail-list li strong { color: #e5dfd1; font-variant-numeric: tabular-nums; text-align: right; }
+    .week-detail-days { max-height: 220px; overflow: auto; }
+    .daily-checkin-fields input[type="checkbox"] { flex: 0 0 auto; width: auto; min-width: auto; margin: 0; accent-color: var(--gold); }
+    #autosave-status { color: var(--gold); }
     @media (max-width: 850px) {
       .layout { grid-template-columns: 1fr; }
       .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -485,6 +514,8 @@
       .card-duration-grid { grid-template-columns: 1fr; }
       .event-rewards { grid-template-columns: 1fr; }
       .week-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .extra-source-row { grid-template-columns: minmax(0, 1fr) minmax(92px, .8fr) auto; }
+      .extra-source-row input[data-extra-source-field="label"] { grid-column: 1 / -1; }
       .day-plan th, .day-plan td { padding: 7px 4px; }
     }
   </style>
@@ -729,7 +760,7 @@
           <span><i class="custom-dot"></i>自定义节点</span>
           <span><i></i>活动 / 间章 / 复刻</span>
         </div>
-        <div class="footer-note">每日刷新为韩国时间 06:00（KST）；周常时间按北京时间（UTC+8）计算，均自动换算为本地时间。<br>节点、资源规划和打卡记录保存在浏览器本地；可导出 JSON 备份并在此导入覆盖。</div>
+        <div class="footer-note">每日刷新为韩国时间 06:00（KST）；周常时间按北京时间（UTC+8）计算，均自动换算为本地时间。<br>节点、资源规划和打卡记录会自动保存到当前浏览器本地并跨日保留；可导出 JSON 备份并在此导入覆盖。<span id="autosave-status"></span></div>
       </section>
 
       <aside class="side">
@@ -772,7 +803,6 @@
               <div class="resource-field"><label for="resource-stamina">储备体力</label><input id="resource-stamina" type="number" min="0" step="1"></div>
               <div class="resource-field"><label for="resource-start-xp">初始通行证经验（0–9）</label><input id="resource-start-xp" type="number" min="0" max="9" step="1"></div>
               <div class="resource-field"><label for="resource-target">目标总狂气（可选）</label><input id="resource-target" type="number" min="0" step="1" placeholder="留空则不计算差距"></div>
-              <div class="resource-field"><label for="resource-cap">体力上限</label><input id="resource-cap" type="number" min="1" step="1"></div>
             </div>
             <div class="check-grid">
               <label class="check-label"><input id="include-start-day" type="checkbox">包含起始日收益及当日计划</label>
@@ -800,12 +830,18 @@
                 <select id="resource-weekly-mirror"><option value="none">不打（无加成/消耗）</option><option value="single">单独打三次（+255 通行证经验）</option><option value="claim">一次性收取（+225 通行证经验）</option></select>
               </div>
               <div class="resource-field"><label class="check-label" for="resource-pass-level"><input id="resource-pass-level" type="checkbox">已购买通行证（每级 6 角色碎片）</label></div>
+              <div class="resource-field"><label class="check-label" for="resource-weekly-missions"><input id="resource-weekly-missions" type="checkbox">计入每周任务（每计入周 +20 通行证经验）</label></div>
             </div>
-            <p class="resource-help">剩余天数为 0 即无每日月卡收益；大于 0 时按天计入免费狂气。付费狂气按填写次数分别乘以 650/130，在规划开始日计入，可用于模拟续购。镜牢周奖励 +750 和维护 +300 均计免费狂气；周常镜牢每个计入周只领取一次并消耗 18 饼。</p>
+            <p class="resource-help">剩余天数为 0 即无每日月卡收益；大于 0 时按天计入免费狂气。付费狂气按填写次数分别乘以 650/130，在规划开始日一次性计入总狂气，不计入每周结算明细，可用于模拟续购。镜牢周奖励 +750 和维护 +300 均计免费狂气；周常镜牢每个计入周只领取一次并消耗 18 饼。</p>
+            <p class="resource-help">每周任务经验：经验采光通关 5 次 +4、纺锤采光通关 5 次 +4、通关任意关卡 10 次 +4、累计击败 100 名敌人 +4、进入镜像迷宫 1 次 +4，共 20 点经验，每周重置。</p>
           </section>
 
           <section class="panel resource-card">
             <h3 class="resource-section-title">体力购买规划 <small>STAMINA PURCHASE PLAN</small></h3>
+            <div class="resource-fields">
+              <div class="resource-field"><label for="resource-cap">体力上限</label><input id="resource-cap" type="number" min="1" step="1"></div>
+            </div>
+            <div class="resource-divider"></div>
             <div class="mode-row">
               <label class="check-label"><input type="radio" name="purchase-mode" value="sync">全周同步</label>
               <label class="check-label"><input type="radio" name="purchase-mode" value="independent">每天独立设置（按星期重复）</label>
@@ -836,20 +872,30 @@
               <div class="resource-field"><label for="resource-exp-runs">经验本刷取次数（每天）</label><input id="resource-exp-runs" type="number" min="0" step="1"></div>
               <div class="resource-field"><label for="resource-exp-cost">经验本单次消耗</label><select id="resource-exp-cost"><option value="2">2 饼（40 体力）</option><option value="3">3 饼（60 体力）</option></select></div>
             </div>
-            <p class="resource-help">纽本每次固定消耗 2 饼；经验本每次消耗 2 或 3 饼。两者每天都刷超过 1 次时，额外获得 10 通行证经验（每天只算一次）。</p>
+            <div class="check-grid">
+              <label class="check-label"><input id="resource-identity-double" type="checkbox">纽本双倍饼消耗（每次 4 饼，收益 ×1.5）</label>
+              <label class="check-label"><input id="resource-exp-double" type="checkbox">经验本双倍饼消耗（单次消耗 ×2，收益 ×1.5）</label>
+            </div>
+            <p class="resource-help">纽本每次固定消耗 2 饼；经验本每次消耗 2 或 3 饼。开启双倍饼消耗后单次饼消耗翻倍，副本收益按 1.5 倍计算（汇总中显示等效刷取次数）。两者每天都刷超过 1 次时，额外获得 10 通行证经验（每天只算一次）。</p>
           </section>
         </div>
 
         <aside class="summary-stack">
+          <section class="panel resource-card">
+            <h3 class="resource-section-title">额外狂气来源 <small>EXTRA LUNACY SOURCES</small></h3>
+            <div id="extra-lunacy-sources" class="extra-source-list"></div>
+            <button id="add-extra-lunacy-source" class="add-button" type="button"><b>＋</b>添加额外狂气来源</button>
+            <p class="resource-help">在规划首个计入日一次性计入，并显示在最终资源汇总和每周狂气来源明细中；可用于记录兑换码、补偿、活动等额外狂气。</p>
+          </section>
           <section class="panel resource-card">
             <h3 class="resource-section-title">周期收益总计 <small>PERIOD TOTAL</small></h3>
             <div id="resource-summary" class="empty-result">填写周期与资源参数后自动计算。</div>
           </section>
           <section class="panel resource-card">
             <h3 class="resource-section-title">计算口径 <small>HOW IT WORKS</small></h3>
-            <p class="resource-help">狂气购买先扣免费再扣付费；困难镜牢周奖励 +750、周维护 +300 均为免费狂气。</p>
-            <p class="resource-help">普通镜牢每 5 饼可刷 1 次、+30 通行证经验；每周未使用体力结转到下周，刷取次数不能超过当周可用饼数上限。</p>
-            <p class="resource-help">通行证每 10 经验升 1 级；本周期角色碎片按完整升级等级计算。体力不足会显示为负数，不会静默截断。</p>
+            <p class="resource-help">狂气购买先扣免费再扣付费；困难镜牢周奖励 +750、周维护 +300、额外狂气来源均按填写类型计入免费或付费狂气。</p>
+            <p class="resource-help">普通镜牢每 5 饼可刷 1 次、+30 通行证经验；每周未使用体力结转到下周，也允许预支体力刷取，超支部分以负结余结转到下周。</p>
+            <p class="resource-help">通行证每 10 经验升 1 级；经验来源包含每日副本、困难镜牢、普通镜牢与每周任务（20 经验/周，可关闭）。本周期角色碎片按完整升级等级计算。体力不足会显示为负数，不会静默截断。</p>
           </section>
         </aside>
       </div>
@@ -858,7 +904,11 @@
         <details class="foldout resource-foldout">
           <summary>镜牢刷取规划 <small>MIRROR DUNGEON PLAN</small></summary>
           <div class="foldout-content">
-            <p class="resource-help">每周结算：上周结余 + 本周购买体力 + 每日可支配自然体力 − 每日副本分配 − 困难镜牢（18 饼或 0 饼）。普通镜牢每次消耗 5 饼；未使用体力结转到下周。</p>
+            <p class="resource-help">每周结算：上周结余 + 本周购买体力 + 每日可支配自然体力 − 每日副本分配 − 困难镜牢（18 饼或 0 饼）。普通镜牢每次消耗 5 饼；未使用体力结转到下周。允许输入超过可兑饼上限的次数来预支体力，超支部分会以负结余结转到下一周。</p>
+            <div class="mirror-plan-actions">
+              <button id="reset-mirror-plan" class="cancel-button" type="button">一键恢复默认规划</button>
+              <span class="resource-help">清空每周自定义普通镜牢次数与额外体力，恢复为按每周可用体力自动规划。</span>
+            </div>
             <div id="weekly-mirror-plan" class="daily-table-wrap"><div class="empty-result">填写规划周期后显示每周体力与镜牢刷取上限。</div></div>
           </div>
         </details>
@@ -939,7 +989,7 @@
   <dialog id="implementation-dialog">
     <div class="dialog-content">
       <h2>实施计划</h2>
-      <p class="dialog-copy">在资源规划周期内生成每日打卡，并在指定星期生成“本周打卡”。每日记录可输入体力换取、纽本/经验本/普通镜牢次数及额外体力消耗，并据此滚动计算剩余体力。</p>
+      <p class="dialog-copy">在资源规划周期内生成每日打卡，并在指定星期生成“本周打卡”。每日记录可输入体力换取、纽本/经验本/普通镜牢次数、双倍消耗选项、额外体力消耗及结算剩余体力，并据此滚动计算剩余体力与每周结算。</p>
       <div class="field">
         <label for="implementation-weekday">每周结算日</label>
         <select id="implementation-weekday">
@@ -951,6 +1001,16 @@
       <div class="dialog-actions">
         <button id="cancel-implementation" class="cancel-button" type="button">取消</button>
         <button id="save-implementation" class="submit-button" type="button">启用实施计划</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="week-detail-dialog" class="week-detail-dialog">
+    <div class="dialog-content">
+      <h2 id="week-detail-title" tabindex="-1" autofocus>本周资源明细</h2>
+      <div id="week-detail-content"></div>
+      <div class="dialog-actions">
+        <button id="close-week-detail" class="cancel-button" type="button">关闭</button>
       </div>
     </div>
   </dialog>
@@ -1003,6 +1063,7 @@
       const INTRODUCTION_STORAGE_KEY = "limbus-planner-introduction-v1";
       const INTRODUCTION_HOUR_MS = 60 * 60 * 1000;
       const STORAGE_KEY = "limbus-planner-state-v2";
+      const FILTER_CALENDAR_VERSION_KEY = "limbus-planner-filter-calendar-v1";
       const LEGACY_EVENTS_KEY = "limbus-planner-events-v1";
       const BACKUP_FORMAT = "limbus-planner-backup";
       const BACKUP_VERSION = 1;
@@ -1026,11 +1087,12 @@
       };
       const WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
       const UPCOMING_FILTER_GROUPS = [
-        { id: "maintenance", label: "维护更新", options: [["reset", "每日更新"], ["maintenance", "例行维护"], ["reward", "镜牢刷新"]] },
+        { id: "maintenance", label: "例行更新", options: [["reset", "每日更新"], ["maintenance", "例行维护"], ["reward", "镜牢刷新"], ["planDaily", "每日打卡"], ["planWeekly", "本周打卡"]] },
         { id: "activity", label: "活动", options: [["activity", "活动"], ["interlude", "间章"], ["rerun", "复刻活动"]] },
         { id: "banner", label: "卡池", options: [["banner", "卡池"], ["walpurgis", "瓦夜"]] },
-        { id: "custom", label: "自定义", options: [["season", "赛季更新"], ["other", "自定义节点"], ["planDaily", "每日打卡"], ["planWeekly", "本周打卡"]] }
+        { id: "custom", label: "自定义", options: [["season", "赛季更新"], ["other", "自定义节点"]] }
       ];
+      const WEEKLY_MISSION_XP = 20;
       const DATE_TIME_FIELDS = [
         "event-start", "resource-start-date", "resource-end-date"
       ];
@@ -2145,7 +2207,7 @@
       function defaultUpcomingFilters() {
         return {
           reset: false, maintenance: true, reward: true, activity: true, interlude: true, rerun: true,
-          banner: true, walpurgis: true, season: true, other: true, planDaily: false, planWeekly: true
+          banner: true, walpurgis: true, season: true, other: true, planDaily: true, planWeekly: true
         };
       }
 
@@ -2183,7 +2245,6 @@
             });
           }
         }
-        $("#resource-start-date-date").min = localDateKey(new Date());
       }
 
       function dateFromKey(key) {
@@ -2250,9 +2311,27 @@
           weeklyMirror: "none", natural: "240", pass: false, mode: "sync", syncCount: "0",
           weekdayCounts: ["3", "2", "2", "2", "2", "2", "2"],
           identityRuns: "0", expRuns: "0", expCost: "3",
+          identityDouble: false, expDouble: false, weeklyMissions: true,
+          extraLunacySources: [],
           weeklyMirrorRuns: {}, weeklyExtraStamina: {},
           implementationPlan: false, settlementWeekday: 6, weeklyMirrorCompleted: {}, dailyCheckins: {}
         };
+      }
+
+      function validExtraLunacySources(sources) {
+        if (!Array.isArray(sources)) return [];
+        return sources.map((source) => {
+          if (!source || typeof source !== "object" || Array.isArray(source)) return null;
+          const amount = Number(source.amount);
+          if (!Number.isInteger(amount) || amount < 0 || amount > 1000000000) return null;
+          const label = typeof source.label === "string" ? source.label.trim().slice(0, 60) : "";
+          return {
+            id: typeof source.id === "string" && source.id ? source.id : `extra-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            label: label || "额外来源",
+            amount,
+            paid: source.paid === true
+          };
+        }).filter(Boolean).slice(0, 50);
       }
 
       function validCustomEvents(events) {
@@ -2347,11 +2426,22 @@
               Number.isInteger(record.identityRuns) && record.identityRuns >= 0 && record.identityRuns <= 100000 &&
               Number.isInteger(record.expRuns) && record.expRuns >= 0 && record.expRuns <= 100000 &&
               Number.isInteger(record.mirrorRuns) && record.mirrorRuns >= 0 && record.mirrorRuns <= 100000 &&
-              Number.isInteger(record.extraStamina) && record.extraStamina >= 0 && record.extraStamina <= 1000000
-            ).map(([key, record]) => [key, {
-              purchases: record.purchases, identityRuns: record.identityRuns, expRuns: record.expRuns,
-              mirrorRuns: record.mirrorRuns, extraStamina: record.extraStamina
-            }]));
+              Number.isInteger(record.extraStamina) && record.extraStamina >= 0 && record.extraStamina <= 1000000 &&
+              (record.remainingStamina === undefined ||
+                (Number.isInteger(record.remainingStamina) && record.remainingStamina >= 0 && record.remainingStamina <= 1000000)) &&
+              (record.identityDouble === undefined || typeof record.identityDouble === "boolean") &&
+              (record.expDouble === undefined || typeof record.expDouble === "boolean")
+            ).map(([key, record]) => {
+              const normalizedRecord = {
+                purchases: record.purchases, identityRuns: record.identityRuns, expRuns: record.expRuns,
+                mirrorRuns: record.mirrorRuns, extraStamina: record.extraStamina
+              };
+              if (record.remainingStamina !== undefined) normalizedRecord.remainingStamina = record.remainingStamina;
+              if (typeof record.identityDouble === "boolean") normalizedRecord.identityDouble = record.identityDouble;
+              if (typeof record.expDouble === "boolean") normalizedRecord.expDouble = record.expDouble;
+              return [key, normalizedRecord];
+            }));
+            const extraLunacySources = validExtraLunacySources(resource.extraLunacySources);
             delete resource.majorStart;
             delete resource.minorStart;
             delete resource.majorCard;
@@ -2380,7 +2470,11 @@
                 weeklyMirrorRuns,
                 weeklyExtraStamina,
                 weeklyMirrorCompleted,
-                dailyCheckins
+                dailyCheckins,
+                identityDouble: resource.identityDouble === true,
+                expDouble: resource.expDouble === true,
+                weeklyMissions: typeof resource.weeklyMissions === "boolean" ? resource.weeklyMissions : true,
+                extraLunacySources
               }
             };
           }
@@ -2400,11 +2494,25 @@
       }
 
       let appState = loadState();
+      try {
+        if (localStorage.getItem(FILTER_CALENDAR_VERSION_KEY) !== "1") {
+          if (appState.upcomingFilters.planDaily === false) appState.upcomingFilters.planDaily = true;
+          localStorage.setItem(FILTER_CALENDAR_VERSION_KEY, "1");
+        }
+      } catch (error) {
+        // localStorage 不可用时保持默认筛选状态。
+      }
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           storageError = "";
+          const status = document.querySelector("#autosave-status");
+          if (status) {
+            status.textContent = ` · 上次自动保存：${new Intl.DateTimeFormat("zh-CN", {
+              hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+            }).format(new Date())}`;
+          }
           return true;
         } catch (error) {
           storageError = `保存本地规划数据失败：${error.message}`;
@@ -2450,9 +2558,24 @@
         for (const field of ["includeStartDay", "includeEndDay", "includeStartWeek", "pass", "implementationPlan"]) {
           if (typeof state.resource[field] !== "boolean") throw new Error(`资源规划字段“${field}”格式不正确。`);
         }
+        for (const field of ["identityDouble", "expDouble", "weeklyMissions"]) {
+          if (state.resource[field] !== undefined && typeof state.resource[field] !== "boolean") {
+            throw new Error(`资源规划字段“${field}”格式不正确。`);
+          }
+        }
         for (const field of ["weeklyMirrorRuns", "weeklyExtraStamina", "weeklyMirrorCompleted"]) {
           if (state.resource[field] !== undefined && !isRecord(state.resource[field])) {
             throw new Error(`资源规划字段“${field}”格式不正确。`);
+          }
+        }
+        if (state.resource.extraLunacySources !== undefined) {
+          if (!Array.isArray(state.resource.extraLunacySources)) throw new Error("额外狂气来源格式不正确。");
+          for (const source of state.resource.extraLunacySources) {
+            if (!isRecord(source) || typeof source.label !== "string" ||
+                !Number.isInteger(source.amount) || source.amount < 0 || source.amount > 1000000000 ||
+                (source.paid !== undefined && typeof source.paid !== "boolean")) {
+              throw new Error("额外狂气来源记录无效。");
+            }
           }
         }
         const rawDailyCheckins = state.resource.dailyCheckins;
@@ -2465,7 +2588,11 @@
               !Number.isInteger(record.identityRuns) || record.identityRuns < 0 || record.identityRuns > 100000 ||
               !Number.isInteger(record.expRuns) || record.expRuns < 0 || record.expRuns > 100000 ||
               !Number.isInteger(record.mirrorRuns) || record.mirrorRuns < 0 || record.mirrorRuns > 100000 ||
-              !Number.isInteger(record.extraStamina) || record.extraStamina < 0 || record.extraStamina > 1000000) {
+              !Number.isInteger(record.extraStamina) || record.extraStamina < 0 || record.extraStamina > 1000000 ||
+              (record.remainingStamina !== undefined &&
+                (!Number.isInteger(record.remainingStamina) || record.remainingStamina < 0 || record.remainingStamina > 1000000)) ||
+              (record.identityDouble !== undefined && typeof record.identityDouble !== "boolean") ||
+              (record.expDouble !== undefined && typeof record.expDouble !== "boolean")) {
             throw new Error(`日期 ${date} 的每日打卡记录无效。`);
           }
         }
@@ -2749,13 +2876,16 @@
               <label>经验本<input type="number" min="0" max="100000" step="1" value="${record.expRuns}" data-daily-checkin-field="expRuns" aria-label="经验本刷取次数">次</label>
               <label>普通镜牢<input type="number" min="0" max="100000" step="1" value="${record.mirrorRuns}" data-daily-checkin-field="mirrorRuns" aria-label="普通镜牢刷取次数">次</label>
               <label>额外体力消耗<input type="number" min="0" max="1000000" step="1" value="${record.extraStamina}" data-daily-checkin-field="extraStamina" aria-label="额外体力消耗">体力</label>
+              <label>结算剩余体力<input type="number" min="0" max="1000000" step="1" value="${record.manualRemainingStamina === null ? "" : record.manualRemainingStamina}" placeholder="自动 ${record.computedRemainingStamina}" data-daily-checkin-field="remainingStamina" aria-label="结算剩余体力">体力</label>
+              <label><input type="checkbox" data-daily-checkin-field="identityDouble" ${record.identityDouble ? "checked" : ""}>纽本双倍（×1.5）</label>
+              <label><input type="checkbox" data-daily-checkin-field="expDouble" ${record.expDouble ? "checked" : ""}>经验本双倍（×1.5）</label>
             </div>
             <div class="checkin-calculation">计划目标：体力换取 ${record.plannedPurchases} 次 · 纽本 ${record.plannedIdentityRuns} 次 · 经验本 ${record.plannedExpRuns} 次 · 本周普通镜牢 ${record.mirrorTarget} 次（已打卡 ${record.mirrorCompleted} 次）</div>
-            <div class="checkin-calculation">本日剩余可支配体力：<strong>${record.remainingStamina} 体力</strong></div>
-            <div class="checkin-calculation">计算：${record.carryIn} 昨日结余 + ${record.initialReserve} 期初储备 + ${record.natural} 自然恢复 + ${record.purchaseEnergy} 体力换取 + ${record.eventStamina} 事件奖励 + ${record.weeklyExtraStamina} 周额外体力 − ${record.farmEnergy} 副本 − ${record.mirrorEnergy} 普通镜牢 − ${record.hardMirrorEnergy} 困难镜牢 − ${record.extraStamina} 额外消耗${record.legacyMirrorRuns ? ` − ${record.legacyMirrorRuns} 次历史镜牢` : ""}</div>
+            <div class="checkin-calculation">本日计算剩余：${record.computedRemainingStamina} 体力 · 结算采用：<strong>${record.remainingStamina} 体力</strong>${record.manualRemainingStamina !== null ? "（手动输入，将同步到后续计划与本周结算）" : "（自动计算）"}</div>
+            <div class="checkin-calculation">计算：${record.carryIn} 昨日结余 + ${record.initialReserve} 期初储备 + ${record.natural} 自然恢复 + ${record.purchaseEnergy} 体力换取 + ${record.eventStamina} 事件奖励 + ${record.weeklyExtraStamina} 周额外体力 − ${record.farmEnergy} 副本（纽本 ${record.identityRuns} 次 × ${2 * (record.identityDouble ? 2 : 1)} 饼${record.identityDouble ? "，收益 ×1.5" : ""}，经验本 ${record.expRuns} 次 × ${(lastResourcePlan?.settings.expCost ?? 0) * (record.expDouble ? 2 : 1)} 饼${record.expDouble ? "，收益 ×1.5" : ""}） − ${record.mirrorEnergy} 普通镜牢 − ${record.hardMirrorEnergy} 困难镜牢 − ${record.extraStamina} 额外消耗${record.legacyMirrorRuns ? ` − ${record.legacyMirrorRuns} 次历史镜牢` : ""}</div>
             <div class="checkin-calculation">${record.saved ? "已保存本日记录" : "尚未保存；输入框初始值来自资源计划"}</div>
             <div class="node-actions"><button type="button" data-save-daily-checkin="${escapeHtml(record.date)}">保存每日打卡</button></div>`
-            : [
+            : `${[
               mirrorSummary,
               `本周剩余可支配体力：${record.remainingStamina === null ? "未计入周期" : `${record.remainingStamina} 体力`}`,
               `每日打卡已记录 ${record.loggedDays}/${record.totalDays} 天${record.loggedDays < record.totalDays ? "，其余按计划初始值估算" : ""}`,
@@ -2767,7 +2897,7 @@
                   ? `目前目标完成情况：已完成（本周预测总狂气 ${record.lunacyBalance}）`
                   : `目前目标完成情况：还差 ${Math.max(0, record.target - (record.lunacyBalance ?? 0))} 狂气`,
               `事件奖励：体力 +${record.eventStamina} · 狂气 +${record.eventLunacy}`
-            ].join("<br>");
+            ].map(escapeHtml).join("<br>")}<div class="node-actions"><button type="button" data-open-week-detail="${escapeHtml(record.weekKey)}">查看本周资源明细</button></div>`;
           detailEl.className = "";
           detailEl.innerHTML = `
             <div class="detail-type">实施计划 · ${escapeHtml(TYPE_LABELS[event.type])}</div>
@@ -2866,19 +2996,29 @@
         return upcomingIncomeLines(event).join(" · ");
       }
 
+      function eventMatchesUpcomingFilters(event) {
+        return appState.upcomingFilters[event.type] !== false;
+      }
+
       function renderUpcoming() {
-        const events = upcomingEvents().filter((event) => appState.upcomingFilters[event.type] !== false).slice(0, 8);
+        const events = upcomingEvents().filter(eventMatchesUpcomingFilters).slice(0, 8);
         const list = $("#upcoming-list");
         if (!events.length) {
           list.innerHTML = '<div class="detail-empty">当前筛选条件下未来 30 天暂无安排。</div>';
           return;
         }
+        let lastDayKey = null;
         list.innerHTML = events.map((event) => {
           const date = new Date(event.start);
+          const dayKey = localDateKey(date);
+          const divider = lastDayKey !== null && lastDayKey !== dayKey
+            ? '<div class="upcoming-day-divider" role="separator" aria-hidden="true"></div>'
+            : "";
+          lastDayKey = dayKey;
           const status = eventStatus(event);
           const countdown = status.ended ? "刚刚开始" : `${status.label} ${formatDuration(status.target - Date.now())}`;
           const income = upcomingIncomeText(event);
-          return `<div class="upcoming-item" role="button" tabindex="0" data-select-event="${escapeHtml(event.id)}">
+          return `${divider}<div class="upcoming-item" role="button" tabindex="0" data-select-event="${escapeHtml(event.id)}">
             <div class="upcoming-date"><strong>${date.getDate()}</strong>${date.toLocaleDateString("zh-CN", { month: "short" })}</div>
             <div><div class="upcoming-name">${escapeHtml(event.title)}</div><div class="upcoming-time">${escapeHtml(formatRange(event.start, event.duration))} · ${escapeHtml(countdown)}</div>${income ? `<div class="upcoming-income">${escapeHtml(income)}</div>` : ""}</div>
           </div>`;
@@ -2897,6 +3037,7 @@
         gridEnd.setDate(gridEnd.getDate() + 42);
         const byDay = new Map();
         for (const event of allEvents(gridStart.getTime(), gridEnd.getTime())) {
+          if (!eventMatchesUpcomingFilters(event)) continue;
           const key = localDateKey(new Date(event.start));
           if (!byDay.has(key)) byDay.set(key, []);
           byDay.get(key).push(event);
@@ -2910,13 +3051,22 @@
           const classes = ["day"];
           if (date.getMonth() !== month) classes.push("outside");
           if (key === todayKey) classes.push("today");
-          const chips = (byDay.get(key) || []).map((event) => {
+          const chipList = (byDay.get(key) || []).map((event) => {
             const start = formatClock(event.start);
             const end = event.duration ? formatClock(event.start + event.duration) : "";
+            const completed = event.type === "planDaily" && event.record?.saved;
             const label = `${start}${end ? `–${end}` : ""} ${event.title}`;
-            return `<button type="button" class="event-chip ${TYPE_CLASSES[event.type] || "custom"}" data-select-event="${escapeHtml(event.id)}" title="${escapeHtml(`${label} · 点击查看/编辑`)}">${escapeHtml(label)}</button>`;
+            const extraClass = completed ? " completed" : "";
+            const chip = `<button type="button" class="event-chip ${TYPE_CLASSES[event.type] || "custom"}${extraClass}" data-select-event="${escapeHtml(event.id)}" title="${escapeHtml(`${label} · 点击查看/编辑`)}">${escapeHtml(label)}</button>`;
+            if (event.type === "planDaily" && event.record?.date) {
+              const checkTitle = completed
+                ? `取消 ${event.record.date} 的完成标记`
+                : `按默认计划完成 ${event.record.date} 打卡`;
+              return `<div class="calendar-checkin-row">${chip}<input type="checkbox" data-toggle-daily-checkin="${escapeHtml(event.record.date)}" ${completed ? "checked" : ""} aria-label="${escapeHtml(`${event.record.date} 每日打卡完成`)}" title="${escapeHtml(checkTitle)}"></div>`;
+            }
+            return chip;
           }).join("");
-          cells.push(`<div class="${classes.join(" ")}"><div class="day-number">${date.getDate()}</div><div class="event-list">${chips}</div></div>`);
+          cells.push(`<div class="${classes.join(" ")}"><div class="day-number">${date.getDate()}</div><div class="event-list">${chipList}</div></div>`);
         }
         calendarEl.innerHTML = cells.join("");
       }
@@ -3116,6 +3266,25 @@
         ).join("");
       }
 
+      function renderExtraLunacySources() {
+        const container = $("#extra-lunacy-sources");
+        if (!container) return;
+        const sources = appState.resource.extraLunacySources || [];
+        if (!sources.length) {
+          container.innerHTML = '<div class="extra-source-empty">尚未添加额外狂气来源。</div>';
+          return;
+        }
+        container.innerHTML = sources.map((source, index) => `<div class="extra-source-row">
+          <input type="text" maxlength="60" value="${escapeHtml(source.label)}" placeholder="来源名称（兑换码/补偿/活动）" data-extra-source-index="${index}" data-extra-source-field="label" aria-label="额外狂气来源名称">
+          <select data-extra-source-index="${index}" data-extra-source-field="paid" aria-label="狂气类型">
+            <option value="false" ${source.paid ? "" : "selected"}>免费狂气</option>
+            <option value="true" ${source.paid ? "selected" : ""}>付费狂气</option>
+          </select>
+          <input type="number" min="0" max="1000000000" step="1" value="${escapeHtml(source.amount)}" data-extra-source-index="${index}" data-extra-source-field="amount" aria-label="额外狂气数量">
+          <button type="button" data-remove-extra-source="${index}" aria-label="删除额外狂气来源">删除</button>
+        </div>`).join("");
+      }
+
       function applyResourceSettingsToForm() {
         const settings = appState.resource;
         const fieldMap = {
@@ -3132,12 +3301,16 @@
         };
         for (const [id, key] of Object.entries(fieldMap)) $(`#${id}`).value = settings[key] ?? "";
         $("#resource-pass-level").checked = settings.pass;
+        $("#resource-weekly-missions").checked = settings.weeklyMissions !== false;
+        $("#resource-identity-double").checked = settings.identityDouble === true;
+        $("#resource-exp-double").checked = settings.expDouble === true;
         $("#include-start-day").checked = settings.includeStartDay;
         $("#include-end-day").checked = settings.includeEndDay;
         $("#include-start-week").checked = settings.includeStartWeek;
         document.querySelector(`input[name="purchase-mode"][value="${settings.mode}"]`).checked = true;
         for (const id of DATE_TIME_FIELDS) syncDateTimeControl(id);
         renderWeekdayPurchaseInputs();
+        renderExtraLunacySources();
         syncPurchaseControls();
       }
 
@@ -3163,6 +3336,9 @@
         };
         if (target && fieldMap[target.id]) settings[fieldMap[target.id]] = target.value;
         if (target?.id === "resource-pass-level") settings.pass = target.checked;
+        if (target?.id === "resource-weekly-missions") settings.weeklyMissions = target.checked;
+        if (target?.id === "resource-identity-double") settings.identityDouble = target.checked;
+        if (target?.id === "resource-exp-double") settings.expDouble = target.checked;
         if (target?.name === "purchase-mode") settings.mode = target.value;
         if (target?.id === "include-start-day") settings.includeStartDay = target.checked;
         if (target?.id === "include-end-day") settings.includeEndDay = target.checked;
@@ -3186,9 +3362,6 @@
         const startAt = new Date($("#resource-start-date").value);
         const endAt = new Date($("#resource-end-date").value);
         if (!Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime())) throw new Error("请填写有效的规划开始和结束时间。");
-        const earliestStart = new Date();
-        earliestStart.setHours(0, 0, 0, 0);
-        if (startAt < earliestStart) throw new Error("资源规划开始时间不能早于今天 00:00。");
         if (endAt < startAt) throw new Error("结束时间不能早于开始时间。");
         const startKey = localDateKey(startAt);
         const endKey = localDateKey(endAt);
@@ -3245,7 +3418,11 @@
         });
         return {
           startAt, endAt, startKey, endKey, allDateKeys, dates, weekStarts, includedWeeks,
-          cap, startXp, natural, identityRuns, expRuns, expCost, counts, mode,
+          cap, startXp, natural, identityRuns, expRuns, expCost,
+          identityDouble: $("#resource-identity-double").checked,
+          expDouble: $("#resource-exp-double").checked,
+          weeklyMissions: $("#resource-weekly-missions").checked,
+          counts, mode,
           majorCard, minorCard, majorPaidCount, minorPaidCount, majorRemainingDays, minorRemainingDays,
           weeklyMode, startFree, startPaid, startStamina, target,
           implementationPlan: appState.resource.implementationPlan === true,
@@ -3281,6 +3458,20 @@
 
       function purchaseCost(count) {
         return 26 * count * (count + 1) / 2;
+      }
+
+      function farmEnergyCost(identityRuns, expRuns, expCost, identityDouble, expDouble) {
+        const identityPieCost = 2 * (identityDouble ? 2 : 1);
+        const expPieCost = expCost * (expDouble ? 2 : 1);
+        return (identityRuns * identityPieCost + expRuns * expPieCost) * BOX_STAMINA;
+      }
+
+      function rewardMultiplier(enabled) {
+        return enabled ? 1.5 : 1;
+      }
+
+      function formatMultiplierRuns(value) {
+        return value.toLocaleString("zh-CN", { maximumFractionDigits: 1 });
       }
 
       function renderTierTable(cap) {
@@ -3370,11 +3561,17 @@
           const planDates = settings.dates;
           const daySet = new Set(planDates);
           const eventRewards = eventRewardsByDate(planDates);
+          const extraSources = validExtraLunacySources(appState.resource.extraLunacySources)
+            .filter((source) => source.amount > 0);
+          const extraFreeTotal = extraSources.filter((source) => !source.paid)
+            .reduce((sum, source) => sum + source.amount, 0);
+          const extraPaidTotal = extraSources.filter((source) => source.paid)
+            .reduce((sum, source) => sum + source.amount, 0);
           const weekPlans = new Map([...new Set(planDates.map(weekStartKey))].map((key) => [key, {
             key, natural: 0, buyEnergy: 0, carryIn: 0, startReserve: 0,
             farmEnergy: 0, weeklyEnergy: 0, eventStamina: 0, eventLunacy: 0,
             extraStamina: 0, staminaForPies: 0, availableStamina: 0,
-            maxPies: 0, maxMirrorRuns: 0, mirrorRuns: 0,
+            maxPies: 0, maxMirrorRuns: 0, mirrorRuns: 0, mirrorCost: 0, prepaidEnergy: 0,
             remainingEnergy: 0, actualMirrorRuns: 0, actualRemainingEnergy: 0,
             loggedDays: 0, totalDays: 0,
             lunacyBalance: 0
@@ -3388,9 +3585,15 @@
               ? resetDate
               : planDates.find((key) => weekStartKey(key) === weekKey);
             if (!assignedDate) continue;
+            const baseLunacy = 300;
+            const mirrorLunacy = settings.weeklyMode === "none" ? 0 : 750;
+            const missionXp = settings.weeklyMissions ? WEEKLY_MISSION_XP : 0;
             weeklyRewardsByDate.set(assignedDate, {
-              lunacy: 300 + (settings.weeklyMode === "none" ? 0 : 750),
-              xp: settings.weeklyXp,
+              lunacy: baseLunacy + mirrorLunacy,
+              baseLunacy, mirrorLunacy,
+              xp: settings.weeklyXp + missionXp,
+              hardXp: settings.weeklyXp,
+              missionXp,
               stamina: settings.weeklyMode === "none" ? 0 : 18 * BOX_STAMINA
             });
             weekRows.push({ key: weekKey, date: assignedDate });
@@ -3409,10 +3612,17 @@
           let totalPassXp = settings.startXp;
           let totalFarmRuns = 0;
           let totalEnergySpent = 0;
+          let totalFarmXp = 0;
+          let totalWeeklyMissionXp = 0;
+          let totalHardMirrorXp = 0;
           let targetReachedKey = settings.target !== null &&
             settings.startFree + settings.startPaid >= settings.target ? settings.startKey : null;
           const weeklyStats = new Map(settings.includedWeeks.map((key) => [key, {
-            free: 0, paid: 0, purchaseCost: 0, eventStamina: 0, eventLunacy: 0, net: 0
+            free: 0, paid: 0, purchaseCost: 0, eventStamina: 0, eventLunacy: 0, net: 0,
+            majorFree: 0, minorFree: 0, weeklyBaseFree: 0, weeklyMirrorFree: 0,
+            extraFree: 0, extraPaid: 0, extraLabels: [],
+            dailyFarmXp: 0, hardMirrorXp: 0, weeklyMissionXp: 0, mirrorXp: 0,
+            purchaseCount: 0
           }]));
 
           for (let dayIndex = 0; dayIndex < planDates.length; dayIndex++) {
@@ -3423,8 +3633,10 @@
             const buyCost = purchaseCost(purchases);
             const buyEnergy = purchases * settings.cap;
             const farmRuns = settings.identityRuns + settings.expRuns;
-            const farmEnergy = settings.identityRuns * 2 * BOX_STAMINA +
-              settings.expRuns * settings.expCost * BOX_STAMINA;
+            const farmEnergy = farmEnergyCost(
+              settings.identityRuns, settings.expRuns, settings.expCost,
+              settings.identityDouble, settings.expDouble
+            );
             const farmXp = settings.identityRuns > 1 && settings.expRuns > 1 ? 10 : 0;
             const reset = resetForLocalDate(key);
             const isMajorActive = majorStart !== null && reset !== null && reset >= majorStart && reset < majorExpiry;
@@ -3436,11 +3648,19 @@
             const minorPaidDate = settings.minorPaidCount > 0 && !minorPaidAwarded &&
               settings.startAt.getTime() <= settings.endAt.getTime() &&
               localDateKey(settings.startAt) === key;
-            const weeklyReward = weeklyRewardsByDate.get(key) || { lunacy: 0, xp: 0, stamina: 0 };
-            const paidIncome = (majorPaidDate ? settings.majorPaidCount * 650 : 0) +
+            const weeklyReward = weeklyRewardsByDate.get(key) || {
+              lunacy: 0, baseLunacy: 0, mirrorLunacy: 0, xp: 0, hardXp: 0, missionXp: 0, stamina: 0
+            };
+            const isFirstPlanDay = dayIndex === 0;
+            const dayExtraFree = isFirstPlanDay ? extraFreeTotal : 0;
+            const dayExtraPaid = isFirstPlanDay ? extraPaidTotal : 0;
+            const majorFree = isMajorActive ? 65 : 0;
+            const minorFree = isMinorActive ? 39 : 0;
+            const cardPaidIncome = (majorPaidDate ? settings.majorPaidCount * 650 : 0) +
               (minorPaidDate ? settings.minorPaidCount * 130 : 0);
-            const freeIncome = (isMajorActive ? 65 : 0) + (isMinorActive ? 39 : 0) +
-              weeklyReward.lunacy + eventReward.lunacy;
+            const paidIncome = cardPaidIncome + dayExtraPaid;
+            const freeIncome = majorFree + minorFree +
+              weeklyReward.lunacy + eventReward.lunacy + dayExtraFree;
             const dayWeek = weekStartKey(key);
             const weekStats = weeklyStats.get(dayWeek);
             const weekPlan = weekPlans.get(dayWeek);
@@ -3466,14 +3686,37 @@
             weekPlan.eventLunacy += eventReward.lunacy;
             weekPlan.lunacyBalance = freeBalance + paidBalance;
             totalFarmRuns += farmRuns;
+            totalFarmXp += farmXp;
+            totalWeeklyMissionXp += weeklyReward.missionXp;
+            totalHardMirrorXp += weeklyReward.hardXp;
             totalPassXp += farmXp + weeklyReward.xp;
             totalEnergySpent += farmEnergy + weeklyReward.stamina;
             if (weekStats) {
               weekStats.free += freeIncome;
-              weekStats.paid += paidIncome;
+              // 月卡付费狂气在规划开始日一次性计入总狂气，不计入每周结算明细。
+              weekStats.paid += dayExtraPaid;
               weekStats.purchaseCost += buyCost;
+              weekStats.purchaseCount += purchases;
               weekStats.eventStamina += eventReward.stamina;
               weekStats.eventLunacy += eventReward.lunacy;
+              weekStats.majorFree += majorFree;
+              weekStats.minorFree += minorFree;
+              weekStats.weeklyBaseFree += weeklyReward.baseLunacy;
+              weekStats.weeklyMirrorFree += weeklyReward.mirrorLunacy;
+              weekStats.extraFree += dayExtraFree;
+              weekStats.extraPaid += dayExtraPaid;
+              weekStats.dailyFarmXp += farmXp;
+              weekStats.hardMirrorXp += weeklyReward.hardXp;
+              weekStats.weeklyMissionXp += weeklyReward.missionXp;
+              if (isFirstPlanDay) {
+                for (const source of extraSources) {
+                  weekStats.extraLabels.push({
+                    label: source.label || "额外来源",
+                    amount: source.amount,
+                    paid: source.paid
+                  });
+                }
+              }
             }
           }
 
@@ -3496,17 +3739,18 @@
             const storedRuns = appState.resource.weeklyMirrorRuns[weekPlan.key];
             const desiredRuns = Number.isInteger(storedRuns) && storedRuns >= 0
               ? storedRuns : weekPlan.maxMirrorRuns;
-            weekPlan.mirrorRuns = Math.min(desiredRuns, weekPlan.maxMirrorRuns);
-            if (desiredRuns > weekPlan.maxMirrorRuns) {
-              appState.resource.weeklyMirrorRuns[weekPlan.key] = weekPlan.maxMirrorRuns;
-            }
-            weekPlan.remainingEnergy = weekPlan.staminaForPies - weekPlan.mirrorRuns * 5 * BOX_STAMINA;
+            weekPlan.mirrorRuns = desiredRuns;
+            weekPlan.mirrorCost = weekPlan.mirrorRuns * 5 * BOX_STAMINA;
+            weekPlan.remainingEnergy = weekPlan.staminaForPies - weekPlan.mirrorCost;
+            weekPlan.prepaidEnergy = Math.max(0, -weekPlan.remainingEnergy);
             weekPlan.actualMirrorRuns = 0;
             weekPlan.actualRemainingEnergy = 0;
             staminaCarry = weekPlan.remainingEnergy;
             totalMirrorRuns += weekPlan.mirrorRuns;
             totalPassXp += weekPlan.mirrorRuns * 30;
-            totalEnergySpent += weekPlan.mirrorRuns * 5 * BOX_STAMINA;
+            totalEnergySpent += weekPlan.mirrorCost;
+            const weekStats = weeklyStats.get(weekPlan.key);
+            if (weekStats) weekStats.mirrorXp = weekPlan.mirrorRuns * 30;
           }
 
           const firstDateByWeek = new Map();
@@ -3524,6 +3768,8 @@
           }
           const dailyLogs = new Map();
           let actualStaminaCarry = 0;
+          let totalEffectiveIdentityRuns = 0;
+          let totalEffectiveExpRuns = 0;
           for (let dayIndex = 0; dayIndex < planDates.length; dayIndex++) {
             const key = planDates[dayIndex];
             const date = dateFromKey(key);
@@ -3534,6 +3780,10 @@
             const purchases = stored?.purchases ?? plannedPurchases;
             const identityRuns = stored?.identityRuns ?? settings.identityRuns;
             const expRuns = stored?.expRuns ?? settings.expRuns;
+            const identityDouble = typeof stored?.identityDouble === "boolean"
+              ? stored.identityDouble : settings.identityDouble;
+            const expDouble = typeof stored?.expDouble === "boolean"
+              ? stored.expDouble : settings.expDouble;
             const mirrorRuns = stored?.mirrorRuns ?? 0;
             const extraStamina = stored?.extraStamina ?? 0;
             weekPlan.totalDays++;
@@ -3545,19 +3795,33 @@
             const eventStamina = eventRewards.get(key)?.stamina || 0;
             const hardMirrorEnergy = weeklyRewardsByDate.get(key)?.stamina || 0;
             const purchaseEnergy = purchases * settings.cap;
-            const farmEnergy = identityRuns * 2 * BOX_STAMINA + expRuns * settings.expCost * BOX_STAMINA;
+            const farmEnergy = farmEnergyCost(
+              identityRuns, expRuns, settings.expCost, identityDouble, expDouble
+            );
             const mirrorEnergy = mirrorRuns * 5 * BOX_STAMINA;
-            const remainingStamina = carryIn + initialReserve + settings.natural + purchaseEnergy +
+            const computedRemainingStamina = carryIn + initialReserve + settings.natural + purchaseEnergy +
               weeklyExtraStamina + eventStamina - farmEnergy - mirrorEnergy -
               legacyMirrorRuns * 5 * BOX_STAMINA - hardMirrorEnergy - extraStamina;
+            const manualRemainingStamina = stored && Number.isInteger(stored.remainingStamina)
+              ? stored.remainingStamina : null;
+            const remainingStamina = manualRemainingStamina !== null
+              ? manualRemainingStamina : computedRemainingStamina;
             actualStaminaCarry = remainingStamina;
+            const effectiveIdentityRuns = identityRuns * rewardMultiplier(identityDouble);
+            const effectiveExpRuns = expRuns * rewardMultiplier(expDouble);
+            totalEffectiveIdentityRuns += effectiveIdentityRuns;
+            totalEffectiveExpRuns += effectiveExpRuns;
             weekPlan.actualMirrorRuns += mirrorRuns;
             weekPlan.actualRemainingEnergy = remainingStamina;
             dailyLogs.set(key, {
               date: key, saved: Boolean(stored), purchases, identityRuns, expRuns, mirrorRuns, extraStamina,
+              identityDouble, expDouble,
               plannedPurchases, plannedIdentityRuns: settings.identityRuns, plannedExpRuns: settings.expRuns,
+              plannedIdentityDouble: settings.identityDouble, plannedExpDouble: settings.expDouble,
               carryIn, initialReserve, natural: settings.natural, purchaseEnergy, eventStamina,
-              weeklyExtraStamina, farmEnergy, mirrorEnergy, hardMirrorEnergy, legacyMirrorRuns, remainingStamina
+              weeklyExtraStamina, farmEnergy, mirrorEnergy, hardMirrorEnergy, legacyMirrorRuns,
+              computedRemainingStamina, manualRemainingStamina, remainingStamina,
+              effectiveIdentityRuns, effectiveExpRuns
             });
           }
 
@@ -3571,14 +3835,18 @@
             { major: majorPaidAwarded, minor: minorPaidAwarded }
           );
           const weeklyMirrorCount = settings.weeklyMode === "none" ? 0 : weekRows.length;
-          lastResourcePlan = { settings, weekPlans, dailyLogs };
+          lastResourcePlan = { settings, weekPlans, dailyLogs, weeklyStats, weekRows };
           renderWeeklyMirrorPlan([...weekPlans.values()]);
           renderResourceSummary({
             settings, totalDays: planDates.length, weekRows, weeklyStats, freeBalance, paidBalance,
             totalMirrorRuns, totalFarmRuns, totalEnergySpent,
             weeklyMirrorCount, totalPassXp, levels, passRemainder, shards, finalLunacy,
             freeDelta: freeBalance - settings.startFree, paidDelta: paidBalance - settings.startPaid,
-            targetGap, targetDate, staminaCarry
+            targetGap, targetDate, staminaCarry,
+            extraFreeTotal, extraPaidTotal,
+            totalFarmXp, totalWeeklyMissionXp, totalHardMirrorXp,
+            totalMirrorXp: totalMirrorRuns * 30,
+            totalEffectiveIdentityRuns, totalEffectiveExpRuns
           });
           renderImplementationStatus();
           saveState();
@@ -3599,18 +3867,19 @@
         }
         const rows = weekPlans.map((week) => {
           const availableClass = week.availableStamina < 0 ? "negative" : "positive";
+          const remainingClass = week.remainingEnergy < 0 ? "negative" : "positive";
           const remaining = week.remainingEnergy >= 0
             ? `${week.remainingEnergy} 体力`
-            : `体力不足 ${Math.abs(week.remainingEnergy)}`;
+            : `预支 ${Math.abs(week.remainingEnergy)} 体力`;
           const hardMirrorPies = week.weeklyEnergy / BOX_STAMINA;
           const math = `结转 ${week.carryIn} + 购买 ${week.buyEnergy} + 自然 ${week.natural} + 事件 ${week.eventStamina} − 副本 ${week.farmEnergy} − 困难镜牢 ${week.weeklyEnergy} 体力（${hardMirrorPies} 饼）`;
           return `<tr>
             <td class="date-cell">${escapeHtml(week.key)} 周</td>
             <td class="${availableClass}">${week.availableStamina} 体力<div class="tier-list">${math}</div></td>
             <td><input class="run-input" type="number" min="0" max="1000000" step="1" value="${week.extraStamina}" data-weekly-extra-stamina="${escapeHtml(week.key)}" aria-label="${escapeHtml(week.key)} 周额外体力"></td>
-            <td>${week.maxPies} 饼<div class="tier-list">最多 ${week.maxMirrorRuns} 次普通镜牢</div></td>
-            <td><input class="run-input" type="number" min="0" max="${week.maxMirrorRuns}" step="1" value="${week.mirrorRuns}" data-weekly-mirror-runs="${escapeHtml(week.key)}" aria-label="${escapeHtml(week.key)} 周普通镜牢刷取次数"></td>
-            <td>${remaining}<div class="tier-list">本周刷取后结转</div></td>
+            <td>${week.maxPies} 饼<div class="tier-list">建议上限 ${week.maxMirrorRuns} 次（可预支）</div></td>
+            <td><input class="run-input" type="number" min="0" max="1000000" step="1" value="${week.mirrorRuns}" data-weekly-mirror-runs="${escapeHtml(week.key)}" aria-label="${escapeHtml(week.key)} 周普通镜牢刷取次数"></td>
+            <td class="${remainingClass}">${remaining}<div class="tier-list">本周刷取后结转${week.prepaidEnergy > 0 ? ` · 已预支 ${week.prepaidEnergy} 体力，将在后续周扣减` : ""}</div></td>
           </tr>`;
         }).join("");
         $("#weekly-mirror-plan").innerHTML = `<table class="daily-table week-mirror-table">
@@ -3618,19 +3887,53 @@
           <tbody>${rows}</tbody></table>`;
       }
 
+      function weeklyStatsFallback() {
+        return {
+          free: 0, paid: 0, purchaseCost: 0, eventStamina: 0, eventLunacy: 0, net: 0,
+          majorFree: 0, minorFree: 0, weeklyBaseFree: 0, weeklyMirrorFree: 0,
+          extraFree: 0, extraPaid: 0, extraLabels: [],
+          dailyFarmXp: 0, hardMirrorXp: 0, weeklyMissionXp: 0, mirrorXp: 0,
+          purchaseCount: 0
+        };
+      }
+
+      function weeklySourceSummary(stats) {
+        const parts = [];
+        if (stats.majorFree) parts.push(`大月卡 +${stats.majorFree}`);
+        if (stats.minorFree) parts.push(`小月卡 +${stats.minorFree}`);
+        if (stats.weeklyBaseFree) parts.push(`周维护 +${stats.weeklyBaseFree}`);
+        if (stats.weeklyMirrorFree) parts.push(`周镜牢 +${stats.weeklyMirrorFree}`);
+        if (stats.eventLunacy) parts.push(`事件 +${stats.eventLunacy}`);
+        if (stats.extraFree) parts.push(`额外免费 +${stats.extraFree}`);
+        if (stats.extraPaid) parts.push(`额外付费 +${stats.extraPaid}`);
+        if (stats.extraLabels?.length) {
+          const labels = stats.extraLabels.map((source) =>
+            `${source.label}（${source.paid ? "付费" : "免费"} +${source.amount}）`).join("、");
+          parts.push(`额外来源：${labels}`);
+        }
+        return parts;
+      }
+
       function renderResourceSummary(result) {
         const {
           settings, totalDays, weekRows, weeklyStats, freeBalance, paidBalance,
           totalMirrorRuns, totalFarmRuns, totalEnergySpent, weeklyMirrorCount, totalPassXp,
-          levels, passRemainder, shards, finalLunacy, freeDelta, paidDelta, targetGap, targetDate, staminaCarry
+          levels, passRemainder, shards, finalLunacy, freeDelta, paidDelta, targetGap, targetDate, staminaCarry,
+          extraFreeTotal, extraPaidTotal, totalFarmXp, totalWeeklyMissionXp, totalHardMirrorXp,
+          totalMirrorXp, totalEffectiveIdentityRuns, totalEffectiveExpRuns
         } = result;
         const weeklyDisclosureOpen = $("#resource-summary details[data-weekly-revenue]")?.open || false;
         const weeklyTable = weekRows.length ? `<div class="daily-table-wrap"><table class="daily-table">
-          <thead><tr><th>周次</th><th>免费狂气收益</th><th>付费狂气</th><th>事件奖励</th><th>体力购买</th><th>本周净收益</th></tr></thead>
+          <thead><tr><th>周次</th><th>免费狂气收益</th><th>额外付费狂气</th><th>事件奖励</th><th>体力购买</th><th>本周净收益</th></tr></thead>
           <tbody>${weekRows.map((week) => {
-            const stats = weeklyStats.get(week.key) || { free: 0, paid: 0, purchaseCost: 0, eventStamina: 0, eventLunacy: 0, net: 0 };
+            const stats = weeklyStats.get(week.key) || weeklyStatsFallback();
             const eventRewards = `体力 +${stats.eventStamina} · 狂气 +${stats.eventLunacy}`;
-            return `<tr><td>${escapeHtml(week.key)} 周</td><td class="positive">+${stats.free}</td><td>+${stats.paid}</td><td>${eventRewards}</td><td>-${stats.purchaseCost}</td><td class="${stats.net >= 0 ? "positive" : "negative"}">${stats.net >= 0 ? "+" : ""}${stats.net}</td></tr>`;
+            const sourceDetail = weeklySourceSummary(stats);
+            const sourceTags = sourceDetail.length
+              ? sourceDetail.map((part) => `<span class="weekly-source-tag${part.startsWith("额外") ? " extra" : ""}">${escapeHtml(part)}</span>`).join("")
+              : '<span class="weekly-source-tag">无额外来源</span>';
+            return `<tr><td class="date-cell">${escapeHtml(week.key)} 周</td><td class="positive">+${stats.free}</td><td>+${stats.paid}</td><td>${eventRewards}</td><td>-${stats.purchaseCost}</td><td class="${stats.net >= 0 ? "positive" : "negative"}">${stats.net >= 0 ? "+" : ""}${stats.net}</td></tr>
+              <tr class="weekly-source-row"><td colspan="6"><div class="weekly-source-cell"><span class="weekly-source-label">来源明细</span>${sourceTags}</div></td></tr>`;
           }).join("")}</tbody></table></div>` : '<div class="empty-result">没有计入周收益。</div>';
         const targetDateText = targetDate === null
           ? "按现有每日/每周收益外推，未来 10 年内预计无法达到"
@@ -3639,14 +3942,15 @@
         const endingStamina = staminaCarry >= 0
           ? `${Math.floor(staminaCarry / BOX_STAMINA)} 饼 · ${staminaCarry % BOX_STAMINA} 体力`
           : `不足 ${Math.abs(staminaCarry)} 体力`;
+        const extraTotal = (extraFreeTotal || 0) + (extraPaidTotal || 0);
         $("#resource-summary").innerHTML = `
-          <div class="summary-card"><div class="summary-label">周期结束总狂气（免费 + 付费）</div><div class="summary-value">${finalLunacy.toLocaleString("zh-CN")}</div><div class="summary-sub">免费 ${freeBalance.toLocaleString("zh-CN")} · 付费 ${paidBalance.toLocaleString("zh-CN")}</div>${targetHtml}</div>
+          <div class="summary-card"><div class="summary-label">周期结束总狂气（免费 + 付费）</div><div class="summary-value">${finalLunacy.toLocaleString("zh-CN")}</div><div class="summary-sub">免费 ${freeBalance.toLocaleString("zh-CN")} · 付费 ${paidBalance.toLocaleString("zh-CN")}${extraTotal ? ` · 额外来源 +${extraTotal.toLocaleString("zh-CN")}` : ""}</div>${targetHtml}</div>
           <div class="summary-grid">
-            <div class="summary-mini"><div class="summary-label">免费狂气变化</div><strong>${freeDelta >= 0 ? "+" : ""}${freeDelta.toLocaleString("zh-CN")}</strong><div class="summary-sub">含周常、月卡和事件收益；购买先扣免费</div></div>
-            <div class="summary-mini"><div class="summary-label">付费狂气变化</div><strong>${paidDelta >= 0 ? "+" : ""}${paidDelta.toLocaleString("zh-CN")}</strong><div class="summary-sub">月卡付费收益，扣除免费不足后的开销</div></div>
-            <div class="summary-mini"><div class="summary-label">通行证经验 / 等级</div><strong>${totalPassXp} XP · ${levels} 级</strong><div class="summary-sub">余 ${passRemainder} XP 升下一级</div></div>
+            <div class="summary-mini"><div class="summary-label">免费狂气变化</div><strong>${freeDelta >= 0 ? "+" : ""}${freeDelta.toLocaleString("zh-CN")}</strong><div class="summary-sub">含周常、月卡、事件和额外来源收益；购买先扣免费</div></div>
+            <div class="summary-mini"><div class="summary-label">付费狂气变化</div><strong>${paidDelta >= 0 ? "+" : ""}${paidDelta.toLocaleString("zh-CN")}</strong><div class="summary-sub">月卡付费与额外付费收益，扣除免费不足后的开销</div></div>
+            <div class="summary-mini"><div class="summary-label">通行证经验 / 等级</div><strong>${totalPassXp} XP · ${levels} 级</strong><div class="summary-sub">初始 ${settings.startXp} · 每日副本 +${totalFarmXp} · 每周任务 +${totalWeeklyMissionXp} · 困难镜牢 +${totalHardMirrorXp} · 普通镜牢 +${totalMirrorXp}<br>余 ${passRemainder} XP 升下一级</div></div>
             <div class="summary-mini"><div class="summary-label">角色碎片</div><strong>${shards.toLocaleString("zh-CN")}</strong><div class="summary-sub">${settings.pass ? "已购买通行证 · 每级 6 碎片" : "未购买通行证 · 每级 2 碎片"}</div></div>
-            <div class="summary-mini"><div class="summary-label">普通镜牢</div><strong>${totalMirrorRuns} 次</strong><div class="summary-sub">+${totalMirrorRuns * 30} XP · 每 5 饼一次</div></div>
+            <div class="summary-mini"><div class="summary-label">普通镜牢</div><strong>${totalMirrorRuns} 次</strong><div class="summary-sub">+${totalMirrorXp} XP · 每 5 饼一次</div></div>
             <div class="summary-mini"><div class="summary-label">期末体力储备</div><strong>${endingStamina}</strong><div class="summary-sub">20 体力 = 1 饼 · 自然体力 ${settings.natural} / 日</div></div>
           </div>
           <div class="resource-divider"></div>
@@ -3654,7 +3958,99 @@
             <summary>每周狂气收益（默认收起）</summary>
             <div class="foldout-content">${weeklyTable}</div>
           </details>
-          <div class="summary-sub">总日数 ${totalDays} · 副本 ${totalFarmRuns} 次 · 困难镜牢周领取 ${weeklyMirrorCount} 次 · 体力总消耗 ${totalEnergySpent.toLocaleString("zh-CN")}</div>`;
+          <div class="summary-sub">总日数 ${totalDays} · 副本 ${totalFarmRuns} 次 · 困难镜牢周领取 ${weeklyMirrorCount} 次 · 体力总消耗 ${totalEnergySpent.toLocaleString("zh-CN")}</div>
+          <div class="summary-sub">副本等效收益：纽本 ${formatMultiplierRuns(totalEffectiveIdentityRuns || 0)} 次 · 经验本 ${formatMultiplierRuns(totalEffectiveExpRuns || 0)} 次（双倍饼消耗项已按 1.5 倍率折算）</div>`;
+      }
+
+      function openWeekDetail(weekKey) {
+        const dialogEl = $("#week-detail-dialog");
+        const content = $("#week-detail-content");
+        const plan = lastResourcePlan;
+        if (!plan || !plan.weekPlans.has(weekKey)) {
+          content.innerHTML = '<div class="empty-result">当前资源规划未包含该周，请先修正资源参数。</div>';
+          if (!dialogEl.open) dialogEl.showModal();
+          dialogEl.scrollTop = 0;
+          return;
+        }
+        const week = plan.weekPlans.get(weekKey);
+        const stats = plan.weeklyStats?.get(weekKey) || weeklyStatsFallback();
+        const settings = plan.settings;
+        const days = [...plan.dailyLogs.values()].filter((day) => weekStartKey(day.date) === weekKey);
+        const sourceLines = weeklySourceSummary(stats);
+        const line = (label, value, className = "") =>
+          `<li><span>${escapeHtml(label)}</span><strong class="${className}">${escapeHtml(String(value))}</strong></li>`;
+        const plannedRemaining = week.remainingEnergy >= 0
+          ? `${week.remainingEnergy} 体力`
+          : `预支 ${Math.abs(week.remainingEnergy)} 体力`;
+        const dayRows = days.map((day) => `<tr>
+          <td class="date-cell">${escapeHtml(day.date)}</td>
+          <td>${day.saved ? "已打卡" : "按计划估算"}</td>
+          <td>${day.purchases}</td>
+          <td>${day.identityRuns}${day.identityDouble ? "（双倍）" : ""}</td>
+          <td>${day.expRuns}${day.expDouble ? "（双倍）" : ""}</td>
+          <td>${day.mirrorRuns}</td>
+          <td>${day.extraStamina}</td>
+          <td>${day.remainingStamina}${day.manualRemainingStamina !== null ? "（手动）" : ""}</td>
+        </tr>`).join("");
+        content.innerHTML = `
+          <p class="dialog-copy">${escapeHtml(weekKey)} 周 · 计划截止 ${escapeHtml(days.length ? days[days.length - 1].date : weekKey)} · 每日打卡 ${week.loggedDays}/${week.totalDays} 天</p>
+          <div class="week-detail-section">
+            <h3>狂气收益明细</h3>
+            <ul class="week-detail-list">
+              ${line("大月卡免费狂气", `+${stats.majorFree}`)}
+              ${line("小月卡免费狂气", `+${stats.minorFree}`)}
+              ${line("周维护", `+${stats.weeklyBaseFree}`)}
+              ${line("周镜牢奖励", `+${stats.weeklyMirrorFree}`)}
+              ${line("事件狂气", `+${stats.eventLunacy}`)}
+              ${line("额外免费狂气", `+${stats.extraFree}`)}
+              ${line("额外付费狂气", `+${stats.extraPaid}`)}
+              ${line("本周免费小计", `+${stats.free}`)}
+              ${line("本周额外付费小计", `+${stats.paid}`)}
+              ${line("体力购买消耗", `-${stats.purchaseCost}`)}
+              ${line("本周净收益", `${stats.net >= 0 ? "+" : ""}${stats.net}`, stats.net >= 0 ? "positive" : "negative")}
+            </ul>
+            <div class="summary-sub">月卡付费狂气在规划开始日一次性计入总狂气，不计入每周结算明细。</div>
+            ${sourceLines.length ? `<div class="summary-sub">来源明细：${escapeHtml(sourceLines.join("；"))}</div>` : ""}
+          </div>
+          <div class="week-detail-section">
+            <h3>体力与镜牢结算</h3>
+            <ul class="week-detail-list">
+              ${line("上周结转", `${week.carryIn} 体力`)}
+              ${line("期初储备", `${week.startReserve} 体力`)}
+              ${line("自然恢复", `+${week.natural} 体力`)}
+              ${line("体力购买", `+${week.buyEnergy} 体力（${stats.purchaseCount ?? 0} 次）`)}
+              ${line("事件奖励体力", `+${week.eventStamina} 体力`)}
+              ${line("周额外体力", `+${week.extraStamina} 体力`)}
+              ${line("每日副本消耗", `-${week.farmEnergy} 体力`)}
+              ${line("困难镜牢消耗", `-${week.weeklyEnergy} 体力`)}
+              ${line("普通镜牢前可用体力", `${week.availableStamina} 体力`, week.availableStamina < 0 ? "negative" : "positive")}
+              ${line("普通镜牢计划", `${week.mirrorRuns} 次 / -${week.mirrorCost ?? week.mirrorRuns * 5 * BOX_STAMINA} 体力`)}
+              ${line("计划结转剩余", plannedRemaining, week.remainingEnergy < 0 ? "negative" : "positive")}
+              ${line("已打卡实际镜牢次数", `${week.actualMirrorRuns} 次`)}
+              ${line("实际结算剩余体力", `${week.actualRemainingEnergy} 体力`, week.actualRemainingEnergy < 0 ? "negative" : "positive")}
+            </ul>
+          </div>
+          <div class="week-detail-section">
+            <h3>通行证经验（本周）</h3>
+            <ul class="week-detail-list">
+              ${line("每日副本", `+${stats.dailyFarmXp} XP`)}
+              ${line("困难镜牢", `+${stats.hardMirrorXp} XP`)}
+              ${line("每周任务", `+${stats.weeklyMissionXp} XP`)}
+              ${line("普通镜牢", `+${stats.mirrorXp} XP`)}
+              ${line("本周合计", `+${stats.dailyFarmXp + stats.hardMirrorXp + stats.weeklyMissionXp + stats.mirrorXp} XP`)}
+            </ul>
+            <div class="summary-sub">每周任务：经验采光 5 次、纺锤采光 5 次、通关任意关卡 10 次、击败 100 名敌人、进入镜像迷宫 1 次，共 20 XP，每周重置（当前${settings.weeklyMissions ? "已计入" : "未计入"}）。</div>
+          </div>
+          <div class="week-detail-section">
+            <h3>每日打卡明细</h3>
+            ${days.length ? `<div class="daily-table-wrap week-detail-days"><table class="daily-table">
+              <thead><tr><th>日期</th><th>状态</th><th>换取</th><th>纽本</th><th>经验本</th><th>普通镜牢</th><th>额外消耗</th><th>结算剩余体力</th></tr></thead>
+              <tbody>${dayRows}</tbody>
+            </table></div>` : '<div class="empty-result">该周没有计入日期。</div>'}
+          </div>`;
+        if (!dialogEl.open) dialogEl.showModal();
+        dialogEl.scrollTop = 0;
+        $("#week-detail-title")?.focus({ preventScroll: true });
       }
 
       function renderImplementationStatus() {
@@ -3662,9 +4058,9 @@
         const weekday = WEEKDAYS[appState.resource.settlementWeekday] || WEEKDAYS[6];
         $("#implementation-status").textContent = enabled
           ? lastResourcePlan
-            ? `已启用：每周${weekday}结算。每日打卡可记录实际消耗，并按自然恢复、奖励和消耗计算滚动体力结余。`
+            ? `已启用：每周${weekday}结算。每日打卡可直接在日历勾选按默认计划完成，也可在详情中输入实际消耗与结算剩余体力，滚动更新后续计划和每周结算。`
             : `已启用：每周${weekday}结算；请先修正当前资源周期，才能生成日历记录。`
-          : "尚未启用。启用后可在每日打卡输入实际消耗，并查看滚动体力结余和每周结算记录。";
+          : "尚未启用。启用后可在每日打卡输入实际消耗与剩余体力，并查看滚动体力结余和每周结算记录。";
         $("#open-implementation").textContent = enabled ? "调整实施计划" : "选择实施计划";
         $("#disable-implementation").hidden = !enabled;
       }
@@ -3705,6 +4101,22 @@
         showNotice("实施计划已停用，已生成的打卡节点已从日历隐藏。");
       }
 
+      function defaultDailyCheckinRecord(dateKey) {
+        const settings = lastResourcePlan?.settings;
+        if (!settings) return null;
+        const date = dateFromKey(dateKey);
+        const weekday = (date.getDay() + 6) % 7;
+        return {
+          purchases: settings.counts[weekday],
+          identityRuns: settings.identityRuns,
+          expRuns: settings.expRuns,
+          mirrorRuns: 0,
+          extraStamina: 0,
+          identityDouble: settings.identityDouble,
+          expDouble: settings.expDouble
+        };
+      }
+
       function saveDailyCheckin(dateKey) {
         const fields = [
           ["purchases", "体力换取次数", 10],
@@ -3724,6 +4136,22 @@
           }
           record[key] = value;
         }
+        const remainingInput = detailEl.querySelector('[data-daily-checkin-field="remainingStamina"]');
+        const remainingRaw = remainingInput?.value.trim() || "";
+        if (remainingRaw) {
+          const remainingValue = Number(remainingRaw);
+          if (!Number.isInteger(remainingValue) || remainingValue < 0 || remainingValue > 1000000) {
+            showNotice("结算剩余体力需为 0–1,000,000 的整数；留空则使用自动计算值。", true);
+            return;
+          }
+          record.remainingStamina = remainingValue;
+        }
+        const identityDoubleInput = detailEl.querySelector('[data-daily-checkin-field="identityDouble"]');
+        const expDoubleInput = detailEl.querySelector('[data-daily-checkin-field="expDouble"]');
+        record.identityDouble = identityDoubleInput
+          ? identityDoubleInput.checked : Boolean(lastResourcePlan?.settings.identityDouble);
+        record.expDouble = expDoubleInput
+          ? expDoubleInput.checked : Boolean(lastResourcePlan?.settings.expDouble);
         const originalState = JSON.parse(JSON.stringify(appState));
         appState.resource.dailyCheckins[dateKey] = record;
         if (!saveState()) {
@@ -3731,12 +4159,32 @@
           return;
         }
         calculateResourcePlan();
-        showNotice("每日打卡已记录。");
+        showNotice(record.remainingStamina !== undefined
+          ? "每日打卡已记录，结算剩余体力已同步到后续计划和本周结算。"
+          : "每日打卡已记录。");
       }
 
       function refreshResourceForm(target) {
         captureResourceSettings(target);
         if (target?.name === "purchase-mode") syncPurchaseControls();
+        saveState();
+        calculateResourcePlan();
+      }
+
+      function updateExtraLunacySourceField(target) {
+        const index = Number(target.dataset.extraSourceIndex);
+        const source = appState.resource.extraLunacySources?.[index];
+        if (!source) return;
+        const field = target.dataset.extraSourceField;
+        if (field === "label") {
+          source.label = target.value.trim().slice(0, 60);
+        } else if (field === "paid") {
+          source.paid = target.value === "true";
+        } else if (field === "amount") {
+          const raw = target.value.trim();
+          const value = Number(raw);
+          source.amount = raw && Number.isInteger(value) && value >= 0 && value <= 1000000000 ? value : 0;
+        }
         saveState();
         calculateResourcePlan();
       }
@@ -3778,6 +4226,29 @@
         $("#cancel-implementation").addEventListener("click", () => $("#implementation-dialog").close());
         $("#save-implementation").addEventListener("click", saveImplementationPlan);
         $("#disable-implementation").addEventListener("click", disableImplementationPlan);
+        $("#close-week-detail").addEventListener("click", () => $("#week-detail-dialog").close());
+        $("#week-detail-dialog").addEventListener("click", (event) => {
+          if (event.target === $("#week-detail-dialog")) $("#week-detail-dialog").close();
+        });
+        $("#add-extra-lunacy-source").addEventListener("click", () => {
+          if (!Array.isArray(appState.resource.extraLunacySources)) appState.resource.extraLunacySources = [];
+          if (appState.resource.extraLunacySources.length >= 50) {
+            showNotice("额外狂气来源最多添加 50 条。", true);
+            return;
+          }
+          appState.resource.extraLunacySources.push({
+            id: `extra-${Date.now()}-${appState.resource.extraLunacySources.length}`,
+            label: "额外来源",
+            amount: 0,
+            paid: false
+          });
+          saveState();
+          renderExtraLunacySources();
+          calculateResourcePlan();
+          const rows = document.querySelectorAll("#extra-lunacy-sources .extra-source-row input[data-extra-source-field='label']");
+          rows[rows.length - 1]?.focus();
+          rows[rows.length - 1]?.select();
+        });
         $("#open-dialog").addEventListener("click", openAddDialog);
         $("#restore-default-nodes").addEventListener("click", resetRules);
         $("#prev-month").addEventListener("click", () => {
@@ -3797,6 +4268,32 @@
           const target = event.target.closest("[data-select-event]");
           if (target) selectEvent(target.dataset.selectEvent);
         });
+        calendarEl.addEventListener("change", (event) => {
+          const target = event.target.closest("[data-toggle-daily-checkin]");
+          if (!target) return;
+          const key = target.dataset.toggleDailyCheckin;
+          const originalState = JSON.parse(JSON.stringify(appState));
+          if (target.checked) {
+            const record = defaultDailyCheckinRecord(key);
+            if (!record) {
+              target.checked = false;
+              showNotice("请先修正资源规划，再按默认计划完成打卡。", true);
+              return;
+            }
+            appState.resource.dailyCheckins[key] = record;
+          } else {
+            delete appState.resource.dailyCheckins[key];
+          }
+          if (!saveState()) {
+            appState = originalState;
+            renderCalendar();
+            return;
+          }
+          calculateResourcePlan();
+          showNotice(target.checked
+            ? `${key} 已按默认计划标记完成。`
+            : `${key} 已取消完成标记。`);
+        });
         $("#upcoming-list").addEventListener("click", (event) => {
           const target = event.target.closest("[data-select-event]");
           if (target) selectEvent(target.dataset.selectEvent);
@@ -3812,6 +4309,11 @@
           const saveCheckinTarget = event.target.closest("[data-save-daily-checkin]");
           if (saveCheckinTarget) {
             saveDailyCheckin(saveCheckinTarget.dataset.saveDailyCheckin);
+            return;
+          }
+          const weekDetailTarget = event.target.closest("[data-open-week-detail]");
+          if (weekDetailTarget) {
+            openWeekDetail(weekDetailTarget.dataset.openWeekDetail);
             return;
           }
           const editTarget = event.target.closest("[data-edit-event]");
@@ -3836,18 +4338,52 @@
           }
           saveState();
           renderUpcomingFilters();
-          renderUpcoming();
+          renderCalendarArea();
+        });
+        resourcePlanner.addEventListener("click", (event) => {
+          if (event.target.closest("#reset-mirror-plan")) {
+            const originalState = JSON.parse(JSON.stringify(appState));
+            appState.resource.weeklyMirrorRuns = {};
+            appState.resource.weeklyExtraStamina = {};
+            if (!saveState()) {
+              appState = originalState;
+              return;
+            }
+            calculateResourcePlan();
+            showNotice("已恢复镜牢刷取规划为默认规划。");
+            return;
+          }
+          const removeTarget = event.target.closest("[data-remove-extra-source]");
+          if (!removeTarget) return;
+          const index = Number(removeTarget.dataset.removeExtraSource);
+          if (!Array.isArray(appState.resource.extraLunacySources)) return;
+          appState.resource.extraLunacySources.splice(index, 1);
+          saveState();
+          renderExtraLunacySources();
+          calculateResourcePlan();
         });
         resourcePlanner.addEventListener("input", (event) => {
+          if (event.target.matches("[data-extra-source-field]")) {
+            if (event.target.dataset.extraSourceField !== "paid") updateExtraLunacySourceField(event.target);
+            return;
+          }
           if (event.target.matches("[data-weekly-mirror-runs], [data-weekly-extra-stamina]")) return;
           refreshResourceForm(event.target);
         });
         resourcePlanner.addEventListener("change", (event) => {
+          if (event.target.matches('[data-extra-source-field="paid"]')) {
+            updateExtraLunacySourceField(event.target);
+            return;
+          }
           if (event.target.matches("[data-weekly-mirror-runs]")) {
             const key = event.target.dataset.weeklyMirrorRuns;
             const value = Number(event.target.value);
-            if (Number.isInteger(value) && value >= 0) appState.resource.weeklyMirrorRuns[key] = value;
-            saveState();
+            if (Number.isInteger(value) && value >= 0 && value <= 1000000) {
+              appState.resource.weeklyMirrorRuns[key] = value;
+              saveState();
+            } else {
+              showNotice("普通镜牢刷取次数需为 0–1,000,000 的整数。", true);
+            }
             calculateResourcePlan();
             return;
           }
@@ -3865,6 +4401,11 @@
           }
           refreshResourceForm(event.target);
         });
+        window.addEventListener("pagehide", () => saveState());
+        window.addEventListener("beforeunload", () => saveState());
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") saveState();
+        });
         calculateResourcePlan();
         if (storageError) showNotice(storageError, true);
         tick();
@@ -3874,8 +4415,6 @@
 
       function tick() {
         const now = Date.now();
-        const today = localDateKey(new Date(now));
-        if ($("#resource-start-date-date").min !== today) $("#resource-start-date-date").min = today;
         $("#local-clock").textContent = new Intl.DateTimeFormat("zh-CN", {
           hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
         }).format(now);
